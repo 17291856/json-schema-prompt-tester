@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON Schema &amp; Token Cost Tester — Free LLM Eval Workbench</title>
+<meta name="description" content="Validate strict LLM JSON outputs against JSON Schema and calculate token cost savings with one-click Markdown and CSV report export. Zero tracking, 100% browser-side.">
+<link rel="canonical" href="https://17291856.github.io/json-schema-prompt-tester/">
+<style>
+:root{--bg:#f3f2ee;--card:#fffdf9;--ink:#171715;--muted:#5a564f;--line:#d5cfc3;--acc:#1b4332;--acc-bg:#e6f2ec;--err:#b42318;--err-bg:#fbeae8;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.5;font-size:14.5px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:18px max(20px,calc((100% - 1240px)/2))}
+.hi{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.nav a{text-decoration:none;font-size:13px;font-weight:600;color:var(--acc);padding:7px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);margin-left:8px}
+.nav a.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1280px;margin:0 auto;padding:22px 20px 44px;display:grid;gap:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.head{padding:13px 18px;border-bottom:1px solid var(--line);background:#f9f7f1;font-size:14.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.body{padding:16px 18px}
+label{display:block;font-size:12.5px;font-weight:600;margin:0 0 5px;color:var(--muted)}
+textarea,input{width:100%;padding:9px 10px;border:1px solid #9c9588;border-radius:4px;font-family:var(--mono);font-size:12.5px;color:var(--ink);background:#fff}
+textarea{min-height:190px;resize:vertical;line-height:1.45}
+.status{margin-top:12px;padding:11px 14px;border-radius:4px;border:1px solid #99c2af;background:var(--acc-bg);color:var(--acc);font-family:var(--mono);font-size:12.5px}
+.status.err{border-color:#e2a29c;background:var(--err-bg);color:var(--err)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f9f7f1;color:var(--muted);font-size:12px}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.btn{padding:8px 14px;border-radius:4px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.sec{background:#fff;color:var(--ink);border-color:#9c9588}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:12px;font-family:var(--mono);font-size:12px;overflow:auto;margin:12px 0 0}
+footer{border-top:1px solid var(--line);padding:18px 20px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--card)}
+@media(max-width:860px){.grid,.row4{grid-template-columns:1fr}.nav a{margin:6px 6px 0 0;display:inline-block}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hi">
+    <div>
+      <h1>JSON Schema &amp; Token Cost Tester</h1>
+      <div class="sub">Validate strict LLM structured outputs and calculate token savings with instant Markdown/CSV export.</div>
+    </div>
+    <div class="nav">
+      <a href="https://17291856.github.io/llms-txt-studio/">llms.txt Studio</a>
+      <a href="https://17291856.github.io/apify-mcp-starter/">Apify MCP Starter</a>
+      <a class="pri" href="https://8930506382858.gumroad.com" target="_blank" rel="noopener">Full Eval Ops Kit</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="head">
+      <span>1. Strict JSON Schema Validator</span>
+      <button type="button" class="btn sec" id="run-check">Validate Now</button>
+    </div>
+    <div class="body">
+      <div class="grid">
+        <div>
+          <label for="schema">JSON Schema (draft subset: required, type, enum, additionalProperties)</label>
+          <textarea id="schema">{
+  "type": "object",
+  "required": ["category", "action", "approved", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "category": { "type": "string", "enum": ["billing", "technical", "unsupported"] },
+    "action": { "type": "string", "enum": ["refund", "escalate", "refuse_ungrounded"] },
+    "approved": { "type": "boolean" },
+    "confidence": { "type": "integer" }
+  }
+}</textarea>
+        </div>
+        <div>
+          <label for="output">LLM Output JSON</label>
+          <textarea id="output">{
+  "category": "billing",
+  "action": "refund",
+  "approved": true,
+  "confidence": 92
+}</textarea>
+        </div>
+      </div>
+      <div class="status" id="val-status">Ready.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><span>2. Token &amp; Cost Savings Calculator</span></div>
+    <div class="body">
+      <div class="row4">
+        <div><label for="b-in">Baseline Input Tokens / call</label><input id="b-in" type="number" value="5958"></div>
+        <div><label for="c-in">Optimized Input Tokens / call</label><input id="c-in" type="number" value="1113"></div>
+        <div><label for="p-in">Input $ / 1M Tokens</label><input id="p-in" type="number" step="0.01" value="0.15"></div>
+        <div><label for="calls">Calls / Month</label><input id="calls" type="number" value="10000"></div>
+      </div>
+      <table>
+        <thead><tr><th>Metric</th><th class="num">Baseline</th><th class="num">Optimized</th><th class="num">Difference</th></tr></thead>
+        <tbody id="cost-rows"></tbody>
+      </table>
+      <div class="actions">
+        <button type="button" class="btn" id="copy-md">Copy Markdown Table</button>
+        <button type="button" class="btn sec" id="copy-csv">Copy CSV</button>
+        <span id="msg" style="font-size:12.5px;color:var(--acc);align-self:center;font-weight:600"></span>
+      </div>
+      <pre id="md-out"></pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Open-source MIT tool by <a href="https://github.com/17291856/json-schema-prompt-tester" style="color:var(--acc)">17291856/json-schema-prompt-tester</a> ·
+  Need automated RAG, OCR, Jobs &amp; Domain APIs? Visit <a href="https://apify.com/gemmed_shawl" style="color:var(--acc)">Apify Store</a> ·
+  <a href="https://8930506382858.gumroad.com" style="color:var(--acc)">Gumroad Kits</a>
+</footer>
+
+<script>
+function checkSchema(obj, schema) {
+  const errs = [];
+  if (schema.type === "object" && (typeof obj !== "object" || obj === null || Array.isArray(obj))) {
+    return ["Root value must be a JSON object."];
+  }
+  const req = schema.required || [];
+  req.forEach((k) => { if (!(k in obj)) errs.push(`Missing required field: ${k}`); });
+  const props = schema.properties || {};
+  if (schema.additionalProperties === false) {
+    Object.keys(obj).forEach((k) => { if (!(k in props)) errs.push(`Unexpected extra field: ${k}`); });
+  }
+  Object.entries(props).forEach(([k, spec]) => {
+    if (!(k in obj)) return;
+    const v = obj[k];
+    if (spec.type === "string" && typeof v !== "string") errs.push(`${k}: expected string`);
+    if (spec.type === "boolean" && typeof v !== "boolean") errs.push(`${k}: expected boolean`);
+    if (spec.type === "integer" && (!Number.isInteger(v))) errs.push(`${k}: expected integer`);
+    if (spec.type === "number" && (typeof v !== "number" || Number.isNaN(v))) errs.push(`${k}: expected number`);
+    if (Array.isArray(spec.enum) && !spec.enum.includes(v)) errs.push(`${k}: ${JSON.stringify(v)} not in enum`);
+  });
+  return errs;
+}
+
+function runValidation() {
+  const st = document.getElementById("val-status");
+  try {
+    const schema = JSON.parse(document.getElementById("schema").value);
+    const obj = JSON.parse(document.getElementById("output").value);
+    const errs = checkSchema(obj, schema);
+    if (!errs.length) {
+      st.className = "status";
+      st.textContent = "PASS — Output matches strict JSON Schema (0 errors).";
+    } else {
+      st.className = "status err";
+      st.textContent = `FAIL (${errs.length}): ${errs.join(" | ")}`;
+    }
+  } catch (e) {
+    st.className = "status err";
+    st.textContent = `PARSE ERROR: ${e.message}`;
+  }
+}
+
+let lastMd = "", lastCsv = "";
+function calcCosts() {
+  const bIn = Math.max(0, Number(document.getElementById("b-in").value) || 0);
+  const cIn = Math.max(0, Number(document.getElementById("c-in").value) || 0);
+  const pIn = Math.max(0, Number(document.getElementById("p-in").value) || 0);
+  const calls = Math.max(0, Number(document.getElementById("calls").value) || 0);
+  const bTot = bIn * calls, cTot = cIn * calls;
+  const bCost = (bTot * pIn) / 1e6, cCost = (cTot * pIn) / 1e6;
+  const red = bIn > 0 ? ((1 - cIn / bIn) * 100) : 0;
+  document.getElementById("cost-rows").innerHTML = `
+    <tr><td>Input tokens / call</td><td class="num">${bIn.toLocaleString()}</td><td class="num">${cIn.toLocaleString()}</td><td class="num">-${red.toFixed(1)}%</td></tr>
+    <tr><td>Monthly input tokens</td><td class="num">${bTot.toLocaleString()}</td><td class="num">${cTot.toLocaleString()}</td><td class="num">-${(bTot - cTot).toLocaleString()}</td></tr>
+    <tr><td>Monthly input cost (USD)</td><td class="num">$${bCost.toFixed(2)}</td><td class="num">$${cCost.toFixed(2)}</td><td class="num">-$${(bCost - cCost).toFixed(2)}</td></tr>`;
+  lastMd = `| Mode | Tokens/call | Monthly tokens | Monthly cost (USD) |\n|---|---:|---:|---:|\n| baseline | ${bIn.toLocaleString()} | ${bTot.toLocaleString()} | $${bCost.toFixed(2)} |\n| optimized | ${cIn.toLocaleString()} | ${cTot.toLocaleString()} | $${cCost.toFixed(2)} |`;
+  lastCsv = `mode,tokens_per_call,monthly_tokens,monthly_cost_usd\nbaseline,${bIn},${bTot},${bCost.toFixed(4)}\noptimized,${cIn},${cTot},${cCost.toFixed(4)}`;
+  document.getElementById("md-out").textContent = lastMd;
+}
+
+document.getElementById("run-check").addEventListener("click", runValidation);
+["schema","output"].forEach((id) => document.getElementById(id).addEventListener("input", runValidation));
+["b-in","c-in","p-in","calls"].forEach((id) => document.getElementById(id).addEventListener("input", calcCosts));
+document.getElementById("copy-md").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(lastMd);
+  document.getElementById("msg").textContent = "Markdown copied";
+  setTimeout(() => { document.getElementById("msg").textContent = ""; }, 1600);
+});
+document.getElementById("copy-csv").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(lastCsv);
+  document.getElementById("msg").textContent = "CSV copied";
+  setTimeout(() => { document.getElementById("msg").textContent = ""; }, 1600);
+});
+runValidation();
+calcCosts();
+</script>
+</body>
+</html>
